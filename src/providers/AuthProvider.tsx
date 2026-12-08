@@ -2,7 +2,7 @@ import type { Session } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
-import { supabase } from '@/lib/supabase';
+import { openedFromEmailLink, supabase } from '@/lib/supabase';
 
 type AuthState = {
   session: Session | null;
@@ -18,20 +18,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Si a este mail lo invitaron a una boda, se suma solo.
+    // No se espera dentro del callback de onAuthStateChange (supabase-js lo desaconseja).
+    const claimInvitations = () =>
+      setTimeout(async () => {
+        await supabase.rpc('claim_invitations');
+        qc.invalidateQueries({ queryKey: ['weddings'] });
+      }, 0);
+
     supabase.auth.getSession().then(({ data }) => {
+      // TEMPORAL: sacar cuando haya SMTP propio.
+      // Al volver del link, el SIGNED_IN puede llegar antes de suscribirse abajo: el claim se hace acá.
+      if (openedFromEmailLink && data.session) claimInvitations();
       setSession(data.session);
       setLoading(false);
     });
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next);
-      if (event === 'SIGNED_IN') {
-        // Si a este mail lo invitaron a una boda, se suma solo.
-        // No se espera dentro del callback (supabase-js lo desaconseja).
-        setTimeout(async () => {
-          await supabase.rpc('claim_invitations');
-          qc.invalidateQueries({ queryKey: ['weddings'] });
-        }, 0);
-      }
+      if (event === 'SIGNED_IN') claimInvitations();
       if (event === 'SIGNED_OUT') qc.clear();
     });
     return () => data.subscription.unsubscribe();

@@ -469,6 +469,14 @@
     // },
   },
 
+  // Edge Functions. Ninguna usa el login de Supabase:
+  // fetch-exchange-rate la llama pg_cron con un secreto propio (CRON_SECRET);
+  // calendar la abren las apps de calendario con el token de cada miembro.
+  "functions": {
+    "fetch-exchange-rate": { "verify_jwt": false },
+    "calendar": { "verify_jwt": false }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

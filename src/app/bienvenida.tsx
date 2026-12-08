@@ -26,7 +26,7 @@ export default function Bienvenida() {
     });
 
   return (
-    <Screen>
+    <Screen edges={['top', 'bottom']}>
       <Text variant="title">Empecemos</Text>
 
       <Card>

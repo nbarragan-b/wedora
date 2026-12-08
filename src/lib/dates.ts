@@ -14,8 +14,19 @@ export function isValidISODate(value: string): boolean {
   return !!d && toISO(d) === value;
 }
 
-function toISO(d: Date): string {
+/** Date → "AAAA-MM-DD" con la fecha local. */
+export function toISO(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** Para guardar: la fecha si es válida; si está vacía o mal escrita, null. */
+export const dateOrNull = (v: string) => (v && isValidISODate(v) ? v : null);
+
+/** Fecha local "AAAA-MM-DD" de un timestamp ("2026-12-08T02:00:00Z" en Uruguay es el 7). */
+export function localDate(timestamp: string | null | undefined): string | null {
+  if (!timestamp) return null;
+  const d = new Date(timestamp);
+  return Number.isNaN(d.getTime()) ? null : toISO(d);
 }
 
 export function formatShortDate(value: string | null | undefined): string {

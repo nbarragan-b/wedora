@@ -1,32 +1,33 @@
-import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router/js-tabs';
-import type { ComponentProps } from 'react';
-import type { ColorValue } from 'react-native';
+import { Stack } from 'expo-router';
+import { View } from 'react-native';
 
-import { useColors } from '@/ui/theme';
+import { useIsDesktop, useStackOptions } from '@/ui/AppHeader';
+import { Sidebar } from '@/ui/Sidebar';
 
-type IconName = ComponentProps<typeof Ionicons>['name'];
-function icon(name: IconName) {
-  return function TabBarIcon({ color, size }: { color: ColorValue; size: number }) {
-    return <Ionicons name={name} color={color as string} size={size} />;
-  };
-}
+// Las pestañas siempre quedan debajo: Ajustes se abre encima, con flecha de volver.
+export const unstable_settings = { anchor: '(tabs)' };
 
-export default function AppTabs() {
-  const c = useColors();
+/**
+ * En el teléfono: las pestañas abajo (ver (tabs)/_layout.tsx) y Ajustes desde el engranaje del Inicio.
+ * En escritorio (1024 px o más): barra lateral fija a la izquierda y el contenido a la derecha.
+ */
+export default function AppLayout() {
+  const desktop = useIsDesktop();
+  const options = useStackOptions();
+  const stack = (
+    <Stack screenOptions={options}>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="ajustes/index" options={{ title: 'Ajustes', headerBackTitle: 'Volver' }} />
+      {/* Links viejos de "Más": redirigen a Ajustes. */}
+      <Stack.Screen name="mas/index" options={{ headerShown: false }} />
+      <Stack.Screen name="mas/[...rest]" options={{ headerShown: false }} />
+    </Stack>
+  );
+  if (!desktop) return stack;
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: c.primary,
-        tabBarInactiveTintColor: c.muted,
-        tabBarStyle: { backgroundColor: c.bg, borderTopColor: c.border },
-      }}>
-      <Tabs.Screen name="index" options={{ title: 'Resumen', tabBarIcon: icon('home-outline') }} />
-      <Tabs.Screen name="proveedores" options={{ title: 'Proveedores', tabBarIcon: icon('briefcase-outline') }} />
-      <Tabs.Screen name="invitados" options={{ title: 'Invitados', tabBarIcon: icon('people-outline') }} />
-      <Tabs.Screen name="tareas" options={{ title: 'Tareas', tabBarIcon: icon('checkbox-outline') }} />
-      <Tabs.Screen name="mas" options={{ title: 'Más', tabBarIcon: icon('ellipsis-horizontal') }} />
-    </Tabs>
+    <View style={{ flex: 1, flexDirection: 'row' }}>
+      <Sidebar />
+      <View style={{ flex: 1 }}>{stack}</View>
+    </View>
   );
 }

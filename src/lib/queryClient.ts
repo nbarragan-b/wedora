@@ -21,4 +21,4 @@ export const queryPersister = createAsyncStoragePersister({
 });
 
 /** Cambiar cuando cambie la forma de los datos guardados en caché. */
-export const CACHE_BUSTER = 'v1';
+export const CACHE_BUSTER = 'v4';

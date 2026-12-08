@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { Database, MemberRole, Wedding } from '@/lib/database.types';
-import { must, supabase } from '@/lib/supabase';
+import { must, mustUpdateOne, supabase } from '@/lib/supabase';
 
 type CreateArgs = Database['public']['Functions']['create_wedding']['Args'];
 
@@ -16,9 +16,17 @@ export function useCreateWedding() {
 export function useUpdateWedding(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (patch: Partial<Wedding>) =>
-      must(await supabase.from('weddings').update(patch).eq('id', id).select().single()),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['weddings'] }),
+    /** `updated_at` es el que se leyó: si otro cambió los datos en el medio, no se pisan. */
+    mutationFn: async ({ updated_at, ...patch }: Partial<Wedding> & { updated_at: string }) =>
+      mustUpdateOne(await supabase.from('weddings').update(patch).eq('id', id).eq('updated_at', updated_at).select()),
+    // La boda guardada ya queda en la caché: se vuelve sin esperar la recarga.
+    onSuccess: (row) => qc.setQueriesData<Wedding[]>({ queryKey: ['weddings'] }, (list) => list?.map((w) => (w.id === row.id ? row : w))),
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ['weddings'] });
+      // Los precios por persona dependen de los invitados previstos.
+      qc.invalidateQueries({ queryKey: ['vendors', id] });
+      qc.invalidateQueries({ queryKey: ['categories', id] });
+    },
   });
 }
 

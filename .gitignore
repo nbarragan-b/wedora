@@ -6,7 +6,14 @@ node_modules/
 # Expo
 .expo/
 dist/
+dist-e2e/
 web-build/
+
+# Playwright
+test-results/
+playwright-report/
+# Capturas para revisar a ojo (npm run qa:screenshots): se generan de nuevo cada vez
+qa/screenshots/
 expo-env.d.ts
 
 # Native
