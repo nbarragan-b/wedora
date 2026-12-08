@@ -45,6 +45,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - La interfaz está en español rioplatense (voseo). El código, las tablas y los nombres de variables, en inglés.
 - **Git:** no hagas nada que cambie el estado del repo (commit, push, ramas, stash, etc.) salvo que el usuario lo pida en ese momento. Git lo maneja él.
 - Cambios de base de datos: siempre en un archivo nuevo en `supabase/migrations`, nunca editando uno ya aplicado. Toda tabla nueva lleva `wedding_id`, RLS con `is_member(wedding_id)` y claves compuestas `(id, wedding_id)` para sus referencias.
+- Una migración ya aplicada en el remoto no se edita nunca. Cualquier cambio va en una migración nueva.
 - Después de cambiar el esquema, actualizá los tipos (`npm run db:types` o `src/lib/database.types.ts`).
 - Datos: un hook por consulta en `src/features/<módulo>.ts`, con TanStack Query. Si agregás una tabla con tiempo real, sumala a `src/features/realtime.ts`.
 - Antes de dar algo por terminado: `npm run typecheck` y `npm run lint`.
